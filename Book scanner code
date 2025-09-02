@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Book Spine/Barcode Scanner → Used Prices</title>
+  <link rel="stylesheet" href="styles.css" />
+  <!-- ZXing for fast barcode scanning -->
+  <script src="https://unpkg.com/@zxing/browser@latest"></script>
+  <!-- Tesseract for OCR fallback (spine text) -->
+  <script src="https://unpkg.com/tesseract.js@4.0.2/dist/tesseract.min.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Scan a Book → Get Used Prices</h1>
+    <p class="sub">Point at the barcode first. If there’s no barcode visible, use the “Spine OCR” tab.</p>
+  </header>
+
+  <main>
+    <div class="tabs">
+      <button class="tab active" data-tab="barcode">Barcode</button>
+      <button class="tab" data-tab="spine">Spine OCR</button>
+      <button class="tab" data-tab="manual">Manual</button>
+    </div>
+
+    <!-- BARCODE TAB -->
+    <section id="barcode" class="panel active">
+      <div class="camera-wrap">
+        <video id="video" playsinline></video>
+        <canvas id="frameGrab" class="hidden"></canvas>
+        <div id="overlayMsg">Align the barcode in view</div>
+      </div>
+      <div class="controls">
+        <label>
+          Camera:
+          <select id="cameraSelect"></select>
+        </label>
+        <button id="startScan">Start</button>
+        <button id="stopScan" disabled>Stop</button>
+      </div>
+      <div id="barcodeResult" class="result"></div>
+    </section>
+
+    <!-- SPINE OCR TAB -->
+    <section id="spine" class="panel">
+      <div class="camera-wrap">
+        <video id="videoOcr" playsinline></video>
+        <canvas id="ocrCanvas" class="hidden"></canvas>
+        <div id="ocrTips">
+          Tip: Hold the spine steady and vertical. Good light helps.
+        </div>
+      </div>
+      <div class="controls">
+        <label>
+          Camera:
+          <select id="cameraSelectOcr"></select>
+        </label>
+        <button id="startOcr">Start</button>
+        <button id="snapOcr" disabled>Capture & Read</button>
+        <button id="stopOcr" disabled>Stop</button>
+      </div>
+      <div id="ocrStatus" class="muted"></div>
+      <div class="result" id="ocrResult"></div>
+    </section>
+
+    <!-- MANUAL TAB -->
+    <section id="manual" class="panel">
+      <div class="manual-grid">
+        <label>ISBN
+          <input id="isbnInput" placeholder="e.g., 9780143127741" inputmode="numeric" />
+        </label>
+        <div class="or">or</div>
+        <label>Title / Author
+          <input id="queryInput" placeholder="e.g., The Martian Andy Weir" />
+        </label>
+      </div>
+      <button id="manualSearch">Search</button>
+      <div id="manualResult" class="result"></div>
+    </section>
+
+    <section class="results-deck">
+      <h2>Match</h2>
+      <div id="bookCard"></div>
+
+      <h2>Used Prices</h2>
+      <div id="priceGrid" class="grid"></div>
+
+      <details class="muted">
+        <summary>Why multiple sources?</summary>
+        Marketplaces vary a lot. We show quick links and, if enabled, live results from eBay (lowest current listings). For rare/antiquarian items, AbeBooks often has the best coverage.
+      </details>
+    </section>
+  </main>
+
+  <footer>
+    <small>
+      Camera stays on-device. Google Books for metadata. Price links go to public
+      search pages. Enable the optional eBay function for live prices.
+    </small>
+  </footer>
+
+  <script src="script.js" type="module"></script>
+</body>
+</html>
